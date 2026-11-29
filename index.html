@@ -14236,27 +14236,6 @@ async function probeInitAt(baseUrl, timeoutMs = 6500) {
   const startParam = getTgStartParam();
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const tm = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-  try {
-    const resp = await fetch(clean + "/api/init", {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify({ initData, start_param: startParam }),
-      signal: ctrl ? ctrl.signal : undefined,
-    });
-    let data = {};
-    try { data = await resp.json(); } catch(_) {}
-    if (data && data.server_now_ms) syncServerClock(data.server_now_ms);
-    else if (data && data.server_time) syncServerClock(Number(data.server_time) * 1000);
-    if (data && data.ok) return { base: clean, data };
-    const errMsg = (data && data.error) ? String(data.error) : ("HTTP " + resp.status);
-    const e = new Error(errMsg);
-    if (resp.status === 401 || resp.status === 403 || errMsg.includes("Telegram") || errMsg.includes("заблокирован")) {
-      e.fatalAuth = true;
-    }
-    throw e;
-  } finally {
-    if (tm) clearTimeout(tm);
-  }
 }
 
 function raceFirstSuccess(promises) {
